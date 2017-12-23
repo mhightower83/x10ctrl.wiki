@@ -1,15 +1,15 @@
 # Stop! This page is under construction
 # Notes for connecting Amazon's Echo and X10 together
-# Amazon's Echo control of X10 via ha-bridge
+# Amazon's Echo control of X10 devices via ha-bridge
 The objective is to give Amazon's echo, Alexa, the ability to turn on and off X10 devices.
 
 Prerequisite Reading and References:
 
-* [[UPDATED Amazon Echo X10 Home Control.|http://coreyswrite.com/tips-tricks/amazon-echo-x10-home-control-updated/]] This uses heyu to control X10 devices. My adaptation uses bottlerocket, br, and adds some user security changes as well. However, this article provides the basic framework that I expanded on. And, has useful examples of how to use ha-bridge's web interface.
-* [[Home automation bridge that emulates a Philips Hue light system, ha-bridge|https://github.com/bwssytems/ha-bridge]] by BWS Systems does the real work in bridging the gap between home automation APPS and the X10 devices.
-* [[bottlerocket web site|http://www.linuxha.com/bottlerocket/]] A command-line interface for Unix systems to use the X10 FireCracker, CM17A. The X10 FireCracker is a, simple RS232 driven and powered, X10 RF remote controller. 
-* [[bottlerocket at gethub|https://github.com/linuxha/bottlerocket]] Current sources
-* [[Using /opt vs /usr/local|https://unix.stackexchange.com/questions/11544/what-is-the-difference-between-opt-and-usr-local]] My usage of /opt may be wrong. Not 100% sure.
+* [UPDATED Amazon Echo X10 Home Control.](http://coreyswrite.com/tips-tricks/amazon-echo-x10-home-control-updated/) This uses heyu to control X10 devices. My adaptation uses bottlerocket, br, and adds some user security changes as well. However, this article provides the basic framework that I expanded on. And, has useful examples of how to use ha-bridge's web interface.
+* [Home automation bridge that emulates a Philips Hue light system, ha-bridge](https://github.com/bwssytems/ha-bridge) by BWS Systems does the real work in bridging the gap between home automation APPS and the X10 devices.
+* [bottlerocket web site](http://www.linuxha.com/bottlerocket/) A command-line interface for Unix systems to use the X10 FireCracker, CM17A. The X10 FireCracker is a, simple RS232 driven and powered, X10 RF remote controller. 
+* [bottlerocket at gethub](https://github.com/linuxha/bottlerocket) Current sources
+* [Using /opt vs /usr/local](https://unix.stackexchange.com/questions/11544/what-is-the-difference-between-opt-and-usr-local) My usage of /opt may be wrong. Not 100% sure.
 
 Hardware required:
 * Raspberry Pi 3 or Raspberry Pi 2 with stable Power Adapter (5.1+ Volt)
@@ -84,6 +84,11 @@ wget https://github.com/bwssytems/ha-bridge/releases/download/v5.1.0/ha-bridge-5
 ln -s /opt/habridge/src/ha-bridge-5.1.0.jar /opt/habridge/bin/ha-bridge.jar
 ```
 ## Download and install some more files
+These files will be added:
+* [/opt/habridge/src/habridge.service](https://raw.githubusercontent.com/mhightower83/x10ctrl/master/src/habridge.service)
+* [/opt/habridge/bin/start.sh](https://raw.githubusercontent.com/mhightower83/x10ctrl/master/bin/start.sh)
+* [/opt/habridge/bin/x10ctrl.sh](https://raw.githubusercontent.com/mhightower83/x10ctrl/master/bin/x10ctrl.sh)
+
 Change to user `habridge`'s home directory, create a link over to the `/opt/habridge` directory, and restore downloaded files. The symbolic link can be removed once finished. Or left for installing updates, when available.
 ```
 cd ~habridge
@@ -142,13 +147,13 @@ Now check the status
 systemctl status habridge.service -l
 ```
 ## Additionally 
-You need to install bottlerocket
+You need to install bottlerocket program `br`.
 ```
 apt-get install bottlerocket
 ```
 ## **** From here down needs more work ****
-Some hints on making the serial port more accessible
-[[FriendlySymlink]]
+USB serial ports do not always map out to the same device name, `/dev/ttyUSBnn`.  To make things more reliable you need to create a rules file to setup a reliable symbolic link to the USB RS232 device.
+Follow the instructions here: [[FriendlySymlink]].
 ## Now you are ready to add X10 device
 ```
 bash /opt/habridge/bin/x10ctrl.sh J2 on

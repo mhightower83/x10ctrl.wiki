@@ -56,7 +56,7 @@ With `2017-11-29-raspbian-stretch.img`, this no longer appears to be needed.
 > In this case enter 2 to select `.../jdk-8-oracle-arm32-vfp-hflt/jre/bin/java`
 
 ## Dedicate an account to run habridge
-Create a user for habridge to run under and add users: `root` and `pi` to the `habridge` group.
+Create user, `habridge`, for ha-bridge to run under and add users: `root` and `pi` to the `habridge` group.
 Build `habridge` directory tree under `/opt`
 Link the new tree under the user habridge's directory
 ```
@@ -84,12 +84,14 @@ wget https://github.com/bwssytems/ha-bridge/releases/download/v5.1.0/ha-bridge-5
 ln -s /opt/habridge/src/ha-bridge-5.1.0.jar /opt/habridge/bin/ha-bridge.jar
 ```
 ## Create some files
-> Alternate way - not finished
+> Alternate way - not finished.
 > ```
 > cd ~habridge
 > wget https://github.com/mhightower83/x10ctrl/archive/master.zip
+> ln -s /opt/habridge ~habridge/x10ctrl-master
 > unzip master.zip
->```
+> rm x10ctrl-master # optional, link may be useful for applying future updates.
+> ```
 
 Create "systemd" service file `habridge.service` in the `/opt/habridge/src` directory.
 ```

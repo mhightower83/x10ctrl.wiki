@@ -1,5 +1,5 @@
 # Stop! This page is under construction
-# Notes for Setting Up Amazon's Echo and X10
+# Notes for connecting Amazon's Echo and X10 together
 # Amazon's Echo control of X10 via ha-bridge
 The objective is to give Amazon's echo, Alexa, the ability to turn on and off X10 devices.
 

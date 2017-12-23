@@ -79,7 +79,7 @@ ln -s /opt/habridge/log /var/opt/habridge/log
 ## Download and set symbolic link to ha-bridge program
 Get the ha-bridge java program and setup a link to the java program from the `bin` directory.
 ```
-cd src
+cd src  # /opt/habridge/src
 wget https://github.com/bwssytems/ha-bridge/releases/download/v5.1.0/ha-bridge-5.1.0.jar
 ln -s /opt/habridge/src/ha-bridge-5.1.0.jar /opt/habridge/bin/ha-bridge.jar
 ```
@@ -101,7 +101,7 @@ ExecStart=/opt/habridge/bin/start.sh
 WantedBy=multi-user.target
 ```
 ```
-cd ../bin
+cd ../bin  # /opt/habridge/bin
 ```
 Create the file `start.sh` in the `/opt/habridge/bin` directory.
 ```

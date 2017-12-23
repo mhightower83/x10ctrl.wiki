@@ -77,75 +77,44 @@ mkdir bin etc src log data
 ln -s /opt/habridge/log /var/opt/habridge/log
 ```
 ## Download and set symbolic link to ha-bridge program
-Get the ha-bridge java program and setup a link to the java program from the `bin` directory.
+Download the ha-bridge java program, install, and setup a link to the java program from the `/opt/habridge/bin` directory.
 ```
-cd src  # /opt/habridge/src
+cd /opt/habridge/src
 wget https://github.com/bwssytems/ha-bridge/releases/download/v5.1.0/ha-bridge-5.1.0.jar
 ln -s /opt/habridge/src/ha-bridge-5.1.0.jar /opt/habridge/bin/ha-bridge.jar
 ```
-## Create some files
-> Alternate way - not finished.
-> ```
-> cd ~habridge
-> wget https://github.com/mhightower83/x10ctrl/archive/master.zip
-> ln -s /opt/habridge ~habridge/x10ctrl-master
-> unzip master.zip
-> rm x10ctrl-master # optional, link may be useful for applying future updates.
-> ```
+## Download and install some more files
+Change to user `habridge`'s home directory, create a link over to the `/opt/habridge` directory, and restore downloaded files. The symbolic link can be removed once finished. Or left for installing updates, when available.
+```
+cd ~habridge
+wget https://github.com/mhightower83/x10ctrl/archive/master.zip
+ln -s /opt/habridge ~habridge/x10ctrl-master
+unzip master.zip
+rm x10ctrl-master # optional, link may be useful for applying future updates.
+```
 
-Create "systemd" service file `habridge.service` in the `/opt/habridge/src` directory.
+Verify you have the following files in the `/opt/habridge/src` directory.
 ```
-[Unit]
-Description=HA Bridge
-Wants=network.target
-After=network.target
+ls -l /opt/habridge/src
+...
+-rw-r--r-- 1 habridge habridge 8341874 Dec 12 13:54 ha-bridge-5.1.0.jar
+-rw-r--r-- 1 habridge habridge     392 Dec 22 19:32 habridge.service
+```
 
-[Service]
-Type=simple
-User=habridge
-WorkingDirectory=/opt/habridge
-ExecStart=/opt/habridge/bin/start.sh
+Verify that your files and permissions in directory `/opt/habridge/bin` look similar to this:
+```
+ls -l /opt/habridge/bin
+...
+lrwxrwxrwx 1 habridge habridge   37 Dec 16 19:01 ha-bridge.jar -> /opt/habridge/src/ha-bridge-5.1.0.jar
+-rwxr-xr-x 1 habridge habridge  754 Dec 22 19:32 start.sh
+-rwxr-xr-x 1 habridge habridge 5127 Dec 22 19:32 x10ctrl.sh
+```
 
-[Install]
-WantedBy=multi-user.target
+If needed, set permissions as shown:
 ```
+chmod 744 /opt/habridge/bin/start.sh /opt/habridge/bin/x10ctrl.sh
 ```
-cd ../bin  # /opt/habridge/bin
-```
-Create the file `start.sh` in the `/opt/habridge/bin` directory.
-```
-#!/bin/bash
-#
-interface=eth0
-logfile=/opt/habridge/log/habridge.log
-echo "`date +"%b %d %T"` -------- Started $0 log ---------">$logfile
-if [ -f "/var/run/dhcpcd/ipv4_interface/$interface" ]; then
-  echo "`date +"%b %d %T"` $interface: `cat /var/run/dhcpcd/ipv4_interface/$interface`">>$logfile
-else
-  echo "`date +"%b %d %T"` WARNING: dhcpcd does not appear to have completed.">>$logfile
-fi
-cd /opt/habridge
-echo "`date +"%b %d %T"` whoami `whoami`">>$logfile
-ifconfig >>$logfile
-chmod 666 $logfile
-nohup authbind --deep java \
-      -jar \
-      -Dconfig.file=/etc/opt/habridge/habridge.config \
-#     -Dserver.port=8080 \ # <port number> needed if port 80 is already in use and first time running
-      /opt/habridge/bin/ha-bridge.jar >>$logfile 2>&1
-```
-Create a script, `x10ctrl.sh`, to run bottlerocket:
-```
-#!/bin/bash
-logfile=`dirname $0`
-logfile=`dirname $logfile`/log/`basename $0 .sh`.log
-echo `date +"%b %d %T"` br $* >>$logfile
-br $* >>$logfile 2>&1
-```
-Set permissions so they can be executed:
-```
-chmod 744 start.sh x10ctrl.sh
-```
+
 ## Setup some system stuff
 Now we exit user habridge account and add some system links as needed.
 ```

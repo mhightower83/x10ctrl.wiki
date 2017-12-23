@@ -84,6 +84,13 @@ wget https://github.com/bwssytems/ha-bridge/releases/download/v5.1.0/ha-bridge-5
 ln -s /opt/habridge/src/ha-bridge-5.1.0.jar /opt/habridge/bin/ha-bridge.jar
 ```
 ## Create some files
+> Alternate way - not finished
+> ```
+> cd ~habridge
+> wget https://github.com/mhightower83/x10ctrl/archive/master.zip
+> unzip master.zip
+>```
+
 Create "systemd" service file `habridge.service` in the `/opt/habridge/src` directory.
 ```
 [Unit]

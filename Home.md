@@ -77,14 +77,14 @@ mkdir bin etc src log data
 ln -s /opt/habridge/log /var/opt/habridge/log
 ```
 ## Download and set symbolic link to ha-bridge program
-Get the ha-bridge java program and setup a link to the java program from the {{{bin}}} directory.
+Get the ha-bridge java program and setup a link to the java program from the `bin` directory.
 ```
 cd src
 wget https://github.com/bwssytems/ha-bridge/releases/download/v5.1.0/ha-bridge-5.1.0.jar
 ln -s /opt/habridge/src/ha-bridge-5.1.0.jar /opt/habridge/bin/ha-bridge.jar
 ```
 ## Create some files
-Create "systemd" service file {{{habridge.service}}} in the {{{/opt/habridge/src}}} directory.
+Create "systemd" service file `habridge.service` in the `/opt/habridge/src` directory.
 ```
 [Unit]
 Description=HA Bridge
@@ -125,7 +125,7 @@ nohup authbind --deep java \
 #     -Dserver.port=8080 \ # <port number> needed if port 80 is already in use and first time running
       /opt/habridge/bin/ha-bridge.jar >>$logfile 2>&1
 ```
-Create a script, {{{x10ctrl.sh}}}, to run bottlerocket:
+Create a script, `x10ctrl.sh`, to run bottlerocket:
 ```
 #!/bin/bash
 logfile=`dirname $0`

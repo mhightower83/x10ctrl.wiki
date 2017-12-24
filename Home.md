@@ -56,12 +56,16 @@ With `2017-11-29-raspbian-stretch.img`, this no longer appears to be needed.
 > In this case enter 2 to select `.../jdk-8-oracle-arm32-vfp-hflt/jre/bin/java`
 
 ## Dedicate an account to run habridge
-Create user, `habridge`, for ha-bridge to run under and add users: `root` and `pi` to the `habridge` group.
-Build `habridge` directory tree under `/opt`
-Link the new tree under the user habridge's directory
+In the commands listed below we will: Create user, `habridge`, for ha-bridge to run under, and add users `root` and `pi` to the `habridge` group. Build `habridge` directory tree under `/opt`. Link the new tree under the user habridge's directory.
+
+If you are doing copy/paste of the commands listed. Do the first two lines first. The `adduser` command will want to ask some questions.
 ```
 sudo -i
 adduser --disabled-login habridge
+
+```
+A copy paste of the commands listed here should work.
+```
 adduser habridge dialout
 adduser root habridge
 adduser pi habridge
@@ -75,13 +79,15 @@ ln -s /opt/habridge ~habridge/opt
 cd /opt/habridge
 mkdir bin etc src log data
 ln -s /opt/habridge/log /var/opt/habridge/log
+
 ```
 ## Download and set symbolic link to ha-bridge program
-Download the ha-bridge java program, install, and setup a link to the java program from the `/opt/habridge/bin` directory.
+The commands shown in the block below will: Download the ha-bridge java program, install, and setup a link to the java program from the `/opt/habridge/bin` directory.
 ```
 cd /opt/habridge/src
 wget https://github.com/bwssytems/ha-bridge/releases/download/v5.1.0/ha-bridge-5.1.0.jar
 ln -s /opt/habridge/src/ha-bridge-5.1.0.jar /opt/habridge/bin/ha-bridge.jar
+
 ```
 ## Download and install some more files
 These files will be added:
@@ -89,26 +95,33 @@ These files will be added:
 * [/opt/habridge/bin/start.sh](https://raw.githubusercontent.com/mhightower83/x10ctrl/master/bin/start.sh)
 * [/opt/habridge/bin/x10ctrl.sh](https://raw.githubusercontent.com/mhightower83/x10ctrl/master/bin/x10ctrl.sh)
 
-Change to user `habridge`'s home directory, create a link over to the `/opt/habridge` directory, and restore downloaded files. The symbolic link can be removed once finished. Or left for installing updates, when available.
+This block of commands will: Change to user `habridge`'s home directory, create a link over to the `/opt/habridge` directory, and restore the downloaded files to `/opt/habridge/src` and `/opt/habridge/bin`. The symbolic link can be removed once finished. Or left for installing updates, when available.
 ```
 cd ~habridge
 wget https://github.com/mhightower83/x10ctrl/archive/master.zip
 ln -s /opt/habridge ~habridge/x10ctrl-master
 unzip master.zip
 rm x10ctrl-master # optional, link may be useful for applying future updates.
+
 ```
 
-Verify you have the following files in the `/opt/habridge/src` directory.
+As shown below, verify you have the following files in the `/opt/habridge/src` directory.
 ```
 ls -l /opt/habridge/src
+
+```
+```
 ...
 -rw-r--r-- 1 habridge habridge 8341874 Dec 12 13:54 ha-bridge-5.1.0.jar
 -rw-r--r-- 1 habridge habridge     392 Dec 22 19:32 habridge.service
 ```
 
-Verify that your files and permissions in directory `/opt/habridge/bin` look similar to this:
+As shown below, verify that your files and permissions in directory `/opt/habridge/bin` look similar to this:
 ```
 ls -l /opt/habridge/bin
+
+```
+```
 ...
 lrwxrwxrwx 1 habridge habridge   37 Dec 16 19:01 ha-bridge.jar -> /opt/habridge/src/ha-bridge-5.1.0.jar
 -rwxr-xr-x 1 habridge habridge  754 Dec 22 19:32 start.sh
@@ -121,35 +134,43 @@ chmod 744 /opt/habridge/bin/start.sh /opt/habridge/bin/x10ctrl.sh
 ```
 
 ## Setup some system stuff
-Now we exit user habridge account and add some system links as needed.
+In this block of commands, we exit the user `habridge`'s account and add some system links as needed.
 ```
 exit
 whoami                # this should report root
 ln -s /opt/habridge/etc /etc/opt/habridge
 ln -s /opt/habridge/src/habridge.service /etc/systemd/system/habridge.service
+
 ```
-We need to install and setup "authbind" so a non root user, habridge, can create a socket on port 80.
+In this block we install and setup `authbind` so a non `root` user, `habridge`, can create a socket on port 80. If you are doing copy/paste, this must be done into two separate copy/paste steps. One with the `apt-get` command by itself, then the remainder as a second copy/paste.
 ```
 apt-get install authbind
+
+```
+```
 cd /etc/authbind/byport
 touch 80
 chmod 700 80
 chown habridge:habridge 80
+
 ```
-Enable and start the `habridge` service
+These commands will enable and start the `habridge` service
 ```
 systemctl daemon-reload
 systemctl start habridge.service
 systemctl enable habridge
+
 ```
-Now check the status
+Use the command below to check the service's status.
 ```
 systemctl status habridge.service -l
+
 ```
 ## Additionally 
 You need to install bottlerocket program `br`.
 ```
 apt-get install bottlerocket
+
 ```
 ## **** From here down needs more work ****
 USB serial ports do not always map out to the same device name, `/dev/ttyUSBnn`.  To make things more reliable you need to create a rules file to setup a reliable symbolic link to the USB RS232 device.

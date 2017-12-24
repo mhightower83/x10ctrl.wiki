@@ -10,6 +10,10 @@ Prerequisite Reading and References:
 * [bottlerocket web site](http://www.linuxha.com/bottlerocket/) A command-line interface for Unix systems to use the X10 FireCracker, CM17A. The X10 FireCracker is a, simple RS232 driven and powered, X10 RF remote controller. 
 * [bottlerocket at gethub](https://github.com/linuxha/bottlerocket) Current sources
 * [Using /opt vs /usr/local](https://unix.stackexchange.com/questions/11544/what-is-the-difference-between-opt-and-usr-local) My usage of /opt may be wrong. Not 100% sure.
+* [Howto creating a friendly name for your USB serial devices](http://hintshop.ludvig.co.nz/show/persistent-names-usb-serial-devices/) 
+  * `lsusb` is useful to list the USB device you have
+  * `udevadm info -a -n /dev/ttyUSB0` is very useful for finding the details needed to create a udev rules file.
+  * Multiple serial ports on a given USB device gets complicated. [Read here](https://unix.stackexchange.com/questions/204829/attributes-from-various-parent-devices-in-a-udev-rule)
 
 Hardware required:
 * Raspberry Pi 3 or Raspberry Pi 2 with stable Power Adapter (5.1+ Volt)
@@ -166,15 +170,55 @@ Use the command below to check the service's status.
 systemctl status habridge.service -l
 
 ```
-## Additionally 
+## Install bottlerocket program
 You need to install bottlerocket program `br`.
 ```
 apt-get install bottlerocket
 
 ```
+## Create a Persistent name for your USB Serial Device
+With USB, the device driver name assigned to a device may not always be the same. To make the name we reference be persistent, we will create a udev rules file entry in `/etc/udev/rules.d/99-usb-serial.rules`.
+You can use `udevadm info -a -n /dev/ttyUSB0` to gather the information needed for the rules file entry.
+
+This command can help generate a short list of the ttyUSB devices you have:
+```
+stat -c"%F %n" /dev/* | grep ttyUSB | grep character | cut -d\  -f4
+
+```
+If there are multiple `/dev/ttyUSB...` present, leave the USB Serial adapter you plan to use with the firecracker disconnected. Run the above command to get a list of the existing ttyUSB devices. Now plug your USB Serial adapter in. You should now be able to spot the current `/dev/ttyUSB...` driver name for your USB Serial adapter. You will use this in subsequent commands to gather your data for creating the udev rules entry.
+
+For a simple USB environment the serial number may be enough to uniquely identify the serial port, you are connecting the firecracker to.
+
+Example rules entry:
+```
+SUBSYSTEM=="tty", ATTRS{serial}=="YOURSERN", SYMLINK+="firecracker"
+
+```
+A command like this can help generate a line for your rules file. Be sure to replace `/dev/ttyUSB0` with that of the device you are using.
+```
+echo $( udevadm info -a -n /dev/ttyUSB0 | grep -f <( echo -e "SUBSYSTEM=\n{serial}" ) | head -2 | tr '\n' ',') SYMLINK+=\"firecracker\">>99-usb-serial.rules
+
+```
+If the serial number is not unique or the device has multiple serial ports, you will need more qualifiers.
+For a USB device with multiple serial ports try adding ENV{ID_USB_INTERFACE_NUM}=="00" to the list of qualifiers. Adjust "00" to "01", "02", ... until you are able to select the serial port you want to use.
+
+Example rules entry single serial port device:
+```
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{serial}=="YOURSERN", ATTRS{idProduct}=="6001", SYMLINK+="firecracker"
+
+```
+Example rules entry for a multiple serial port device:
+```
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{serial}=="YOURSERN", ATTRS{idProduct}=="6010", ENV{ID_USB_INTERFACE_NUM}==01, SYMLINK+="firecracker"
+
+```
+This command might work for you:
+```
+echo $( udevadm info -a -n /dev/ttyUSB1 | grep -f <( echo -e "SUBSYSTEM=\n{idVendor}\n{idProduct}\n{serial}" ) | head -4 | tr '\n' ',') ENV{ID_USB_INTERFACE_NUM}=="00", SYMLINK+=\"firecracker\">>99-usb-serial.rules
+
+```
+
 ## **** From here down needs more work ****
-USB serial ports do not always map out to the same device name, `/dev/ttyUSBnn`.  To make things more reliable you need to create a rules file to setup a reliable symbolic link to the USB RS232 device.
-Follow the instructions here: [[FriendlySymlink]].
 ## Now you are ready to add X10 device
 ```
 bash /opt/habridge/bin/x10ctrl.sh J2 on

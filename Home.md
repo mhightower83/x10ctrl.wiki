@@ -3,6 +3,16 @@
 # Amazon's Echo control of X10 devices via ha-bridge
 The objective is to give Amazon's echo, Alexa, the ability to turn on and off X10 devices.
 
+Amazon's Echo has native support for the Philips Hue light system. BWS Systems' ha-bridge emulates a Philips Hue light system providing a path for Amazon echo to interact with devices it does not natively support. 
+We leverage these features to create an X10 Bridge to Alexa. By connecting together a Raspberry Pi 3, USB Serial Adapter, X10 FireCracker, and essential software we can build a path for Alexa to command X10 devices.
+
+
+Ha-bridge supports many action methods for responding to Phillip Hue light commands. Of these methods we use its ability to run a bash script, 
+`x10ctrl.sh`. This script buffers/queues and sends X10 RF commands via bottlerocket, `br`. 
+> Bottlerocket is a linux program that drives the X10 FireCracker. The FireCracker is powered and signaled by toggling the RS232 control lines. From the computers perspective this is  very slow process. So `x10ctrl.sh` manages a named pipe to queue the X10 commands and slowly feed them out with `br`.
+
+Rather than having ha-bridge run with root privileges, The service `habridge` runs under its own user of same name, `habridge`. `authbind` is used to allow permission to port 80 from the non-root privileged user, `habridge`.
+
 Prerequisite Reading and References:
 
 * [UPDATED Amazon Echo X10 Home Control.](http://coreyswrite.com/tips-tricks/amazon-echo-x10-home-control-updated/) This uses heyu to control X10 devices. My adaptation uses bottlerocket, br, and adds some user security changes as well. However, this article provides the basic framework that I expanded on. And, has useful examples of how to use ha-bridge's web interface.
@@ -18,15 +28,13 @@ Prerequisite Reading and References:
 Hardware required:
 * Raspberry Pi 3 or Raspberry Pi 2 with stable Power Adapter (5.1+ Volt)
   * Running `2017-11-29-raspbian-stretch.img`.
-* USB to RS232 converter (Full RS232 voltage levels, not the TTL stuff)
+* USB Serial Adapter - has USB connector for the computer side and a 9 pin "D" style connector for the RS232 side that will connect to the X10 FireCracker (This uses full RS232 voltage levels, not the TTL stuff)
 * X10 FireCracker, CM17A
 
-Amazon's Echo has native support for the Philips Hue light system. BWS Systems' ha-bridge emulates a Philips Hue light system providing a path for Amazon echo to interact with devices it does not natively support. Ha-bridge supports many action methods for responding to Phillip Hue light commands. Of these methods we use the ability to run a bash script, 
-`x10ctrl.sh`. This in turns buffers/queues and sends X10 commands via bottlerocket, `br`. The X10 FireCracker is powered and signaled by toggling the RS232 control lines. From the computers perspective this is a very slow process. So `x10ctrl.sh` manages a named pipe to queue the X10 commands and slowly feed them out with `br`.
-
-Rather than having ha-bridge run with root privileges, The service `habridge` runs under its own user of same name, `habridge`. `authbind` is used to allow permission to port 80 from the non-root user, `habridge`.
-
-# How to setup on the Raspberry Pi
+## Setup on the Raspberry Pi
+Perform general preparations your Raspberry Pi by installing and setting up with the latest Rasbian.
+* Remember to change the default password. Make note of it in a safe place.
+* If your preferred method for reading instructions and running them, is to copy from a browser screen and paste to an ssh connection, your will want to enable ssh service on the Raspberry Pi.
 ## Need default Java to be set to Java 8 for habridge.
 
 With `2017-11-29-raspbian-stretch.img`, this no longer appears to be needed.
@@ -200,26 +208,41 @@ echo $( udevadm info -a -n /dev/ttyUSB0 | grep -f <( echo -e "SUBSYSTEM=\n{seria
 
 ```
 If the serial number is not unique or the device has multiple serial ports, you will need more qualifiers.
-For a USB device with multiple serial ports try adding ENV{ID_USB_INTERFACE_NUM}=="00" to the list of qualifiers. Adjust "00" to "01", "02", ... until you are able to select the serial port you want to use.
 
-Example rules entry single serial port device:
+Example rules entry for single serial port device:
 ```
 SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{serial}=="YOURSERN", ATTRS{idProduct}=="6001", SYMLINK+="firecracker"
 
 ```
+This command may work for single serial port device:
+```
+echo $( udevadm info -a -n /dev/ttyUSB1 | grep -f <( echo -e "SUBSYSTEM=\n{idVendor}\n{idProduct}\n{serial}" ) | head -4 | tr '\n' ',') SYMLINK+=\"firecracker\">>99-usb-serial.rules
+
+```
+For a USB Serial Adapter with multiple serial ports the `ENV{ID_USB_INTERFACE_NUM}=="00"` qualifier will be need to be added. Adjust `"00"` to `"01"`, `"02"`, ... until you are able to select the serial port you want to use.
+
 Example rules entry for a multiple serial port device:
 ```
 SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{serial}=="YOURSERN", ATTRS{idProduct}=="6010", ENV{ID_USB_INTERFACE_NUM}==01, SYMLINK+="firecracker"
 
 ```
-This command might work for you:
+This command may work for multiple serial port device. Evaluate and review results carefully:
 ```
-echo $( udevadm info -a -n /dev/ttyUSB1 | grep -f <( echo -e "SUBSYSTEM=\n{idVendor}\n{idProduct}\n{serial}" ) | head -4 | tr '\n' ',') ENV{ID_USB_INTERFACE_NUM}=="00", SYMLINK+=\"firecracker\">>99-usb-serial.rules
+echo $( udevadm info -a -n /dev/ttyUSB1 | grep -f <( echo -e "SUBSYSTEM=\n{idVendor}\n{idProduct}\n{serial}\n{bInterfaceNumber}" ) | head -5 | tr '\n' ',' | sed s/ATTRS{bInterfaceNumber}/ENV{ID_USB_INTERFACE_NUM}/ ) SYMLINK+=\"firecracker\">>99-usb-serial.rules
 
 ```
 
-## **** From here down needs more work ****
-## Now you are ready to add X10 device
+This command should cause updated rules to be applied without a reboot. You may need to unplug/plugin your device for the new results to occur.[(ref)](https://unix.stackexchange.com/questions/39370/how-to-reload-udev-rules-without-reboot)
+```
+udevadm control --reload-rules && udevadm trigger
+
+```
+## Reboot and your HA Bridge should be ready for browsing 
+After a reboot, you should be able to connect from a browser to your new HA Bridge.
+First add just one X10 device so you can confirm everything is working.
+
+
+### Add your X10 devices 
 ```
 bash /opt/habridge/bin/x10ctrl.sh J2 on
 bash /opt/habridge/bin/x10ctrl.sh J2 off

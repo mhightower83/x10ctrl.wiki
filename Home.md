@@ -176,16 +176,16 @@ You need to install bottlerocket program `br`.
 apt-get install bottlerocket
 
 ```
-## Create a Persistent name for your USB Serial Device
-With USB, the device driver name assigned to a device may not always be the same. To make the name we reference be persistent, we will create a udev rules file entry in `/etc/udev/rules.d/99-usb-serial.rules`.
+## Create a Persistent name for your USB Serial Adapter
+With USB, the device name assigned to a USB device may not always be the same. To make the name we reference be persistent, we will create a udev rules file entry in `/etc/udev/rules.d/99-usb-serial.rules`.
 You can use `udevadm info -a -n /dev/ttyUSB0` to gather the information needed for the rules file entry.
 
-This command can help generate a short list of the ttyUSB devices you have:
+But, first we need to find the current `/dev/ttyUSB...` device name for your USB serial adapter. This command can help generate a short list of the ttyUSB devices you have:
 ```
 stat -c"%F %n" /dev/* | grep ttyUSB | grep character | cut -d\  -f4
 
 ```
-If there are multiple `/dev/ttyUSB...` present, leave the USB Serial adapter you plan to use with the firecracker disconnected. Run the above command to get a list of the existing ttyUSB devices. Now plug your USB Serial adapter in. You should now be able to spot the current `/dev/ttyUSB...` driver name for your USB Serial adapter. You will use this in subsequent commands to gather your data for creating the udev rules entry.
+If there are multiple `/dev/ttyUSB...` present, leave the USB Serial adapter you plan to use with the firecracker disconnected. Run the above command to get a list of the existing ttyUSB devices. Now plug your USB Serial adapter in. Run the command again. You should now be able to spot the current/new `/dev/ttyUSB...` device name for your USB Serial adapter. You will use this device name in subsequent commands to gather data for creating the udev rules entry.
 
 For a simple USB environment the serial number may be enough to uniquely identify the serial port, you are connecting the firecracker to.
 

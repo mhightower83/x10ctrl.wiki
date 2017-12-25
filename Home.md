@@ -1,4 +1,3 @@
-# Stop! This page is under construction
 # Notes for connecting Amazon's Echo and X10 together
 # Amazon's Echo control of X10 devices via ha-bridge
 The objective is to give Amazon's echo, Alexa, the ability to turn on and off X10 devices.
@@ -237,13 +236,26 @@ This command should cause updated rules to be applied without a reboot. You may 
 udevadm control --reload-rules && udevadm trigger
 
 ```
-## Reboot and your HA Bridge should be ready for browsing 
-After a reboot, you should be able to connect from a browser to your new HA Bridge.
+## Your X10 HA Bridge should now be ready for browsing 
+Connect from a browser to your new X10 HA Bridge.
 First add just one X10 device so you can confirm everything is working.
 
+Select the **Add/Edit** Button.
 
-### Add your X10 devices 
-```
-bash /opt/habridge/bin/x10ctrl.sh J2 on
-bash /opt/habridge/bin/x10ctrl.sh J2 off
-```
+On the **Edit/Copy a device** page fill in the following minimum fields. (Note, not all fields are used, when running a script):
+* Name - Type in the name you will speak to identify the device eg. `living room`
+* Device Type - Select `Execute Script/Program`
+* On Items
+  * Type - Select `Execute Commands/Script/Program`
+  * Target Item - Type in `/opt/habridge/bin/x10ctrl.sh A1 on` (replace `A1` with your device's House/Unit code)
+  * Manage - Click the **Add** button
+* Off Items
+  * Type - Select `Execute Commands/Script/Program`
+  * Target Item - Type in `/opt/habridge/bin/x10ctrl.sh A1 off` (replace `A1` with your device's House/Unit code)
+  * Manage - Click the **Add** button.
+
+Now click on the **Add Bridge Device** button. (toward the top of the screen)
+
+Now go to the top and click on the **Bridge Devices** button. You should now see the device you just added. Toward the right are some action buttons. Click on **Test ON** and **Test OFF** to verify your configuration works.
+
+Now you can say "Alexa, discover devices." If all goes well, she will report finding 1 device. You can then say: "Alexa, turn on living room light." If everything is working, your light will come on.

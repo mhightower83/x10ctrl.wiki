@@ -34,7 +34,7 @@ Hardware required:
 Perform general preparations your Raspberry Pi by installing and setting up with the latest Rasbian.
 * Remember to change the default password. Make note of it in a safe place.
 * If your preferred method for reading instructions and running them, is to copy from a browser screen and paste to an ssh connection, your will want to enable ssh service on the Raspberry Pi.
-## Need default Java to be set to Java 8 for habridge.
+## Need default Java to be set to Java 8 for ha-bridge.
 
 With `2017-11-29-raspbian-stretch.img`, this no longer appears to be needed.
 
@@ -66,8 +66,8 @@ With `2017-11-29-raspbian-stretch.img`, this no longer appears to be needed.
 > ```
 > In this case enter 2 to select `.../jdk-8-oracle-arm32-vfp-hflt/jre/bin/java`
 
-## Dedicate an account to run habridge
-In the commands listed below we will: Create user, `habridge`, for ha-bridge to run under, and add users `root` and `pi` to the `habridge` group. Build `habridge` directory tree under `/opt`. Link the new tree under the user habridge's directory.
+## Dedicate an account to run ha-bridge
+In the commands listed below we will: Create user, `habridge`, for ha-bridge to run under, and add users `root` and `pi` to the `habridge` group. Build `habridge` directory tree under `/opt`. Link the new tree under the user `habridge`'s directory.
 
 If you are doing copy/paste of the commands listed. Do the first two lines first. The `adduser` command will want to ask some questions.
 ```
@@ -184,15 +184,15 @@ apt-get install bottlerocket
 
 ```
 ## Create a Persistent name for your USB Serial Adapter
-With USB, the device name assigned to a USB device may not always be the same. To make the name we reference be persistent, we will create a udev rules file entry in `/etc/udev/rules.d/99-usb-serial.rules`.
+With USB, the device name assigned to a USB device may not always be the same. To make the name we reference be persistent, we create a udev rules file entry in `/etc/udev/rules.d/99-usb-serial.rules`.
 You can use `udevadm info -a -n /dev/ttyUSB0` to gather the information needed for the rules file entry.
 
 But, first we need to find the current `/dev/ttyUSB...` device name for your USB serial adapter. This command can help generate a short list of the ttyUSB devices you have:
 ```
-stat -c"%F %n" /dev/* | grep ttyUSB | grep character | cut -d\  -f4
+stat -c"%F %n" /dev/* | grep -E ttyUSB[0-9]+$ | grep -E ^character | cut -d\  -f4
 
 ```
-If there are multiple `/dev/ttyUSB...` present, leave the USB Serial adapter you plan to use with the firecracker disconnected. Run the above command to get a list of the existing ttyUSB devices. Now plug your USB Serial adapter in. Run the command again. You should now be able to spot the current/new `/dev/ttyUSB...` device name for your USB Serial adapter. You will use this device name in subsequent commands to gather data for creating the udev rules entry.
+If there are multiple `/dev/ttyUSB...` present, unplug/leave the USB Serial adapter you plan to use with the firecracker disconnected. Run the above command to get a list of the existing ttyUSB devices. Now plug your USB Serial adapter in. Run the command again. You should now be able to spot the current/new `/dev/ttyUSB...` device name for your USB Serial adapter. You will use this device name in subsequent commands to gather data for creating the udev rules entry.
 
 For a simple USB environment the serial number may be enough to uniquely identify the serial port, you are connecting the firecracker to.
 
@@ -206,7 +206,7 @@ A command like this can help generate a line for your rules file. Be sure to rep
 echo $( udevadm info -a -n /dev/ttyUSB0 | grep -f <( echo -e "SUBSYSTEM=\n{serial}" ) | head -2 | tr '\n' ',') SYMLINK+=\"firecracker\">>99-usb-serial.rules
 
 ```
-If the serial number is not unique or the device has multiple serial ports, you will need more qualifiers.
+If the serial number does not exist, is not unique, or the device has multiple serial ports, more qualifiers will be needed.
 
 Example rules entry for single serial port device:
 ```

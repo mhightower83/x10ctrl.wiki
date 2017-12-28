@@ -187,6 +187,27 @@ apt-get install bottlerocket
 With USB, the device name assigned to a USB device may not always be the same. To make the name we reference be persistent, we create a udev rules file entry in `/etc/udev/rules.d/99-usb-serial.rules`.
 You can use `udevadm info -a -n /dev/ttyUSB0` to gather the information needed for the rules file entry.
 
+>An alternative would be to try this utility to gather the information for your `/etc/udev/rules.d/99-usb-serial.rules` 
+>file: [ls-ttyusb.sh](https://github.com/mhightower83/ls-ttyusb). 
+>
+>Typical use example:
+>```
+>ls-ttyusb.sh --rules firecracker
+>
+>```
+>A typical output result:
+> ```
+> # /dev/ttyUSB0   Bus 001 Device 008: ID 0403:6001 Future Technology Devices International, Ltd FT232 USB-Serial (UART) IC
+> # SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", ATTRS{serial}=="00000001", ENV{ID_USB_INTERFACE_NUM}=="00", SYMLINK+="firecracker"
+> #
+> # /dev/ttyUSB1   Bus 001 Device 009: ID 1a86:7523 QinHeng Electronics HL-340 USB-Serial adapter
+> # SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", ENV{ID_USB_INTERFACE_NUM}=="00", SYMLINK+="firecracker"
+> # *** This device does not have a serial number attribute. ***
+>
+> ```
+>Verify and edit the result as needed. Un-comment the rules line that matches your serial adapter. Add the results to your `/etc/udev/rules.d/99-usb-serial.rules` file.
+>
+
 But, first we need to find the current `/dev/ttyUSB...` device name for your USB serial adapter. This command can help generate a short list of the ttyUSB devices you have:
 ```
 stat -c"%F %n" /dev/* | grep -E ttyUSB[0-9]+$ | grep -E ^character | cut -d\  -f4

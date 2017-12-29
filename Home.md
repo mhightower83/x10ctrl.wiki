@@ -1,4 +1,4 @@
-# Amazon's Echo and an X10 RF Controller, CM17A.
+# Notes for connecting Amazon's Echo and X10 together.
 The objective is to give Amazon's echo, Alexa, the ability to turn on and off X10 devices.
 
 Amazon's Echo has native support for the Philips Hue light system. BWS Systems' ha-bridge emulates a Philips Hue light system providing a path for Amazon echo to interact with devices it does not natively support. 

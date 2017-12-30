@@ -1,7 +1,7 @@
-# Notes for connecting Amazon's Echo and X10 together.
-The objective is to give Amazon's echo, Alexa, the ability to turn on and off X10 devices.
+# Notes for connecting Amazon Echo and X10 together.
+The objective is to give Amazon Echo, Alexa, the ability to turn on and off X10 devices.
 
-Amazon's Echo has native support for the Philips Hue light system. BWS Systems' ha-bridge emulates a Philips Hue light system providing a path for Amazon echo to interact with devices it does not natively support. 
+Amazon Echo has native support for the Philips Hue light system. BWS Systems' ha-bridge emulates a Philips Hue light system providing a path for Amazon echo to interact with devices it does not natively support. 
 We leverage these features to create an X10 Bridge to Alexa. By connecting together a Raspberry Pi 3, USB Serial Adapter, X10 FireCracker, and essential software we can build a path for Alexa to command X10 devices.
 
 

@@ -26,7 +26,7 @@ Prerequisite Reading and References:
 Hardware required:
 * Raspberry Pi 3 or Raspberry Pi 2 with stable Power Adapter (5.1+ Volt)
   * Running `2017-11-29-raspbian-stretch.img`.
-* USB Serial Adapter - has USB connector for the computer side and a 9 pin "D" style connector for the RS232 side that will connect to the X10 FireCracker (This uses full RS232 voltage levels, not the TTL stuff)
+* USB Serial Adapter - has USB connector for the computer side and a 9 pin "D" style connector for the RS232 side that will connect to the X10 FireCracker. This needs full RS232 voltage levels, not the TTL stuff. RS232 drive levels are +/- 5.0 Volts minimum.
 * X10 FireCracker, CM17A
 
 ## Setup on the Raspberry Pi

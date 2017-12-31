@@ -30,7 +30,7 @@ Hardware required:
 * X10 FireCracker, CM17A
 
 ## Setup on the Raspberry Pi
-Perform general preparations your Raspberry Pi by installing and setting up with the latest Rasbian.
+Perform general preparations your Raspberry Pi by installing and setting up with the latest Raspbian.
 * Remember to change the default password. Make note of it in a safe place.
 * If your preferred method for reading instructions and running them, is to copy from a browser screen and paste to an ssh connection, your will want to enable ssh service on the Raspberry Pi.
 ## Need default Java to be set to Java 8 for ha-bridge.

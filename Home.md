@@ -101,9 +101,9 @@ ln -s /opt/habridge/src/ha-bridge-5.1.0.jar /opt/habridge/bin/ha-bridge.jar
 ```
 ## Download and install some more files
 These files will be added:
-* [/opt/habridge/src/habridge.service](https://raw.githubusercontent.com/mhightower83/x10ctrl/master/src/habridge.service)
-* [/opt/habridge/bin/start.sh](https://raw.githubusercontent.com/mhightower83/x10ctrl/master/bin/start.sh)
-* [/opt/habridge/bin/x10ctrl.sh](https://raw.githubusercontent.com/mhightower83/x10ctrl/master/bin/x10ctrl.sh)
+* [/opt/habridge/src/habridge.service](https://github.com/mhightower83/x10ctrl/raw/master/src/habridge.service)
+* [/opt/habridge/bin/start.sh](https://github.com/mhightower83/x10ctrl/raw/master/bin/start.sh)
+* [/opt/habridge/bin/x10ctrl.sh](https://github.com/mhightower83/x10ctrl/raw/master/bin/x10ctrl.sh)
 
 This block of commands will: Change to user `habridge`'s home directory, create a link over to the `/opt/habridge` directory, and restore the downloaded files to `/opt/habridge/src` and `/opt/habridge/bin`. The symbolic link can be removed once finished. Or left for installing updates, when available.
 ```

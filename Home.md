@@ -1,4 +1,4 @@
-## Overview
+## Overview - Notes for Amazon Echo and X10 modules
 The objective is to give Amazon Echo, Alexa, the ability to turn on and off X10 devices.
 
 Amazon Echo has native support for the Philips Hue light system. BWS Systems' ha-bridge emulates a Philips Hue light system providing a path for Amazon echo to interact with devices it does not natively support. 

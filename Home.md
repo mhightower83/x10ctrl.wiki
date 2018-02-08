@@ -187,7 +187,7 @@ With USB, the device name assigned to a USB device may not always be the same. T
 You can use `udevadm info -a -n /dev/ttyUSB0` to gather the information needed for the rules file entry.
 
 >An alternative would be to try this utility to gather the information for your `/etc/udev/rules.d/99-usb-serial.rules` 
->file: [ls-ttyusb.sh](https://github.com/mhightower83/ls-misc/raw/master/ls-ttyusb.sh) ([Wiki for ls-ttyusb.sh](https://github.com/mhightower83/ls-misc/wiki/ls-ttyusb.sh)). 
+>file: [ls-ttyusb.sh](https://github.com/mhightower83/ls-misc/raw/master/ls-ttyusb.sh) (Wiki [page](https://github.com/mhightower83/ls-misc/wiki/ls-ttyusb.sh) for ls-ttyusb.sh). 
 >
 >Typical use example:
 >```

@@ -2,23 +2,23 @@
 The objective is to give Amazon Echo, Alexa, the ability to turn on and off X10 devices.
 
 Amazon Echo has native support for the Philips Hue light system. BWS Systems' ha-bridge emulates a Philips Hue light system providing a path for Amazon echo to interact with devices it does not natively support. 
-We leverage these features to create an X10 Bridge to Alexa. By connecting together a Raspberry Pi 3, USB Serial Adapter, X10 FireCracker, and essential software. With this we can build a path for Alexa to command X10 devices.
+We leverage these features to create an X10 Bridge to Alexa. By connecting together a Raspberry Pi 3, USB Serial Adapter, X10 FireCracker, and essential software. With this, we can build a path for Alexa to command X10 devices.
 
 
-Ha-bridge supports many action methods for responding to Phillip Hue light commands. Of these methods we use its ability to run a bash script, 
+Ha-bridge supports many action methods for responding to Phillip Hue light commands. Of these methods, we use its ability to run a bash script, 
 `x10ctrl.sh`. This script buffers/queues and sends X10 RF commands via bottlerocket, `br`. 
-> Bottlerocket is a linux program that drives the X10 FireCracker. The FireCracker is powered and signaled by toggling the RS232 control lines. From the computers perspective this is  very slow process. So `x10ctrl.sh` manages a named pipe to queue the X10 commands and slowly feed them out with `br`.
+> Bottlerocket is a Linux program that drives the X10 FireCracker. The FireCracker is powered and signaled by toggling the RS232 control lines. From the computer's perspective, this is a very slow process. So `x10ctrl.sh` manages a named pipe to queue the X10 commands and slowly feed them out with `br`.
 
-Rather than having ha-bridge run with root privileges, The service `habridge` runs under its own user of same name, `habridge`. `authbind` is used to allow permission to port 80 from the non-root privileged user, `habridge`.
+Rather than having ha-bridge run with root privileges, The service `habridge` runs under its own user of the same name, `habridge`. `authbind` is used to allow permission to port 80 from the non-root privileged user, `habridge`.
 
 Prerequisite Reading and References:
 
 * [UPDATED Amazon Echo X10 Home Control.](http://coreyswrite.com/tips-tricks/amazon-echo-x10-home-control-updated/) This uses heyu to control X10 devices. My adaptation uses bottlerocket, br, and adds some user security changes as well. However, this article provides the basic framework that I expanded on. And, has useful examples of how to use ha-bridge's web interface.
 * [Home automation bridge that emulates a Philips Hue light system, ha-bridge](https://github.com/bwssytems/ha-bridge) by BWS Systems does the real work in bridging the gap between home automation APPS and the X10 devices.
-* [bottlerocket web site](http://www.linuxha.com/bottlerocket/) A command-line interface for Unix systems to use the X10 FireCracker, CM17A. The X10 FireCracker is a, simple RS232 driven and powered, X10 RF remote controller. 
+* [bottlerocket web site](http://www.linuxha.com/bottlerocket/) A command-line interface for Unix systems to use the X10 FireCracker, CM17A. The X10 FireCracker is a simple RS232 driven and powered, X10 RF remote controller. 
 * [bottlerocket at gethub](https://github.com/linuxha/bottlerocket) Current sources
 * [Using /opt vs /usr/local](https://unix.stackexchange.com/questions/11544/what-is-the-difference-between-opt-and-usr-local) My usage of /opt may be wrong. Not 100% sure.
-* [Howto creating a friendly name for your USB serial devices](http://hintshop.ludvig.co.nz/show/persistent-names-usb-serial-devices/) 
+* [How to creating a friendly name for your USB serial devices](http://hintshop.ludvig.co.nz/show/persistent-names-usb-serial-devices/) 
   * `lsusb` is useful to list the USB device you have
   * `udevadm info -a -n /dev/ttyUSB0` is very useful for finding the details needed to create a udev rules file.
   * Multiple serial ports on a given USB device gets complicated. [Read here](https://unix.stackexchange.com/questions/204829/attributes-from-various-parent-devices-in-a-udev-rule)
@@ -32,7 +32,7 @@ Hardware required:
 ## Setup on the Raspberry Pi
 Perform general preparations your Raspberry Pi by installing and setting up with the latest Raspbian.
 * Remember to change the default password. Make note of it in a safe place.
-* If your preferred method for reading instructions and running them, is to copy from a browser screen and paste to an ssh connection, your will want to enable ssh service on the Raspberry Pi.
+* If your preferred method for reading instructions and running them, is to copy from a browser screen and paste to an ssh connection, you will want to enable ssh service on the Raspberry Pi.
 ## Need default Java to be set to Java 8 for ha-bridge.
 
 With `2017-11-29-raspbian-stretch.img`, this no longer appears to be needed.
@@ -66,7 +66,7 @@ With `2017-11-29-raspbian-stretch.img`, this no longer appears to be needed.
 > In this case enter 2 to select `.../jdk-8-oracle-arm32-vfp-hflt/jre/bin/java`
 
 ## Dedicate an account to run ha-bridge
-In the commands listed below we will: Create user, `habridge`, for ha-bridge to run under, and add users `root` and `pi` to the `habridge` group. Build `habridge` directory tree under `/opt`. Link the new tree under the user `habridge`'s directory.
+In the commands listed below we will: Create a user, `habridge`, for ha-bridge to run under, and add users `root` and `pi` to the `habridge` group. Build `habridge` directory tree under `/opt`. Link the new tree under the user `habridge`'s directory.
 
 If you are doing copy/paste of the commands listed. Do the first two lines first. The `adduser` command will want to ask some questions.
 ```
@@ -91,8 +91,8 @@ mkdir bin etc src log data
 ln -s /opt/habridge/log /var/opt/habridge/log
 
 ```
-## Download and set symbolic link to ha-bridge program
-The commands shown in the block below will: Download the ha-bridge java program, install, and setup a link to the java program from the `/opt/habridge/bin` directory.
+## Download and set a symbolic link to ha-bridge program
+The commands shown in the block below will: Download the ha-bridge java program, install, and set up a link to the java program from the `/opt/habridge/bin` directory.
 ```
 cd /opt/habridge/src
 wget https://github.com/bwssytems/ha-bridge/releases/download/v5.1.0/ha-bridge-5.1.0.jar
@@ -152,7 +152,7 @@ ln -s /opt/habridge/etc /etc/opt/habridge
 ln -s /opt/habridge/src/habridge.service /etc/systemd/system/habridge.service
 
 ```
-In this block we install and setup `authbind` so a non `root` user, `habridge`, can create a socket on port 80. If you are doing copy/paste, this must be done into two separate copy/paste steps. One with the `apt-get` command by itself, then the remainder as a second copy/paste.
+In this block we install and setup `authbind` so a non-root user, `habridge`, can create a socket on port 80. If you are doing copy/paste, this must be done into two separate copy/paste steps. One with the `apt-get` command by itself, then the remainder as a second copy/paste.
 ```
 apt-get install authbind
 
@@ -214,7 +214,7 @@ stat -c"%F %n" /dev/* | grep -E ttyUSB[0-9]+$ | grep -E ^character | cut -d\  -f
 ```
 If there are multiple `/dev/ttyUSB...` present, unplug/leave the USB Serial adapter you plan to use with the firecracker disconnected. Run the above command to get a list of the existing ttyUSB devices. Now plug your USB Serial adapter in. Run the command again. You should now be able to spot the current/new `/dev/ttyUSB...` device name for your USB Serial adapter. You will use this device name in subsequent commands to gather data for creating the udev rules entry.
 
-For a simple USB environment the serial number may be enough to uniquely identify the serial port, you are connecting the firecracker to.
+For a simple USB environment, the serial number may be enough to uniquely identify the serial port, you are connecting the firecracker too.
 
 Example rules entry:
 ```
@@ -238,7 +238,7 @@ This command may work for single serial port device:
 echo $( udevadm info -a -n /dev/ttyUSB0 | grep -f <( echo -e "SUBSYSTEM=\n{idVendor}\n{idProduct}\n{serial}" ) | head -4 | tr '\n' ',') SYMLINK+=\"firecracker\">>99-usb-serial.rules
 
 ```
-For a USB Serial Adapter with multiple serial ports the `ENV{ID_USB_INTERFACE_NUM}=="00"` qualifier will be need to be added. Adjust `"00"` to `"01"`, `"02"`, ... until you are able to select the serial port you want to use.
+For a USB Serial Adapter with multiple serial ports, the `ENV{ID_USB_INTERFACE_NUM}=="00"` qualifier will need to be added. Adjust `"00"` to `"01"`, `"02"`, ... until you are able to select the serial port you want to use.
 
 Example rules entry for a multiple serial port device:
 ```
@@ -251,18 +251,18 @@ echo $( udevadm info -a -n /dev/ttyUSB0 | grep -f <( echo -e "SUBSYSTEM=\n{idVen
 
 ```
 
-This command should cause updated rules to be applied without a reboot. You may need to unplug/plugin your device for the new results to occur.[(ref)](https://unix.stackexchange.com/questions/39370/how-to-reload-udev-rules-without-reboot)
+This command should cause updated rules to be applied without a reboot. You may need to unplug/plug in your device for the new results to occur. [(ref)](https://unix.stackexchange.com/questions/39370/how-to-reload-udev-rules-without-reboot)
 ```
 udevadm control --reload-rules && udevadm trigger
 
 ```
 ## Your X10 HA Bridge should now be ready for browsing 
 Connect from a browser to your new X10 HA Bridge.
-First add just one X10 device so you can confirm everything is working.
+First, add just one X10 device so you can confirm everything is working.
 
 Select the **Add/Edit** Button.
 
-On the **Edit/Copy a device** page fill in the following minimum fields. (Note, not all fields are used, when running a script):
+On the **Edit/Copy a device** page fills in the following minimum fields. (Note, not all fields are used, when running a script):
 * Name - Type in the name you will speak to identify the device eg. `living room`
 * Device Type - Select `Execute Script/Program`
 * On Items
@@ -278,4 +278,4 @@ Now click on the **Add Bridge Device** button. (toward the top of the screen)
 
 Now go to the top and click on the **Bridge Devices** button. You should now see the device you just added. Toward the right are some action buttons. Click on **Test ON** and **Test OFF** to verify your configuration works.
 
-Now you can say "Alexa, discover devices." If all goes well, she will report finding 1 device. You can then say: "Alexa, turn on living room light." If everything is working, your light will come on.
+Now you can say "Alexa, discover devices." If all goes well, she will report finding 1 device. You can then say: "Alexa, turn on the living room light." If everything is working, your light will come on.

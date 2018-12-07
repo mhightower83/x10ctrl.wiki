@@ -1,3 +1,7 @@
+
+# Major editing underway
+Read [Previous Writeup](https://github.com/mhightower83/x10ctrl/wiki/Previous-Writeup) for now
+
 ## Overview - Notes for Amazon Echo and X10 modules
 The objective is to give Amazon Echo, Alexa, the ability to turn on and off X10 devices.
 

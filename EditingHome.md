@@ -1,9 +1,22 @@
 
-# Major editing underway
-Read [Previous Writeup](https://github.com/mhightower83/x10ctrl/wiki/Previous-Writeup) for now
-
 ## Overview - Notes for Amazon Echo and X10 modules
 The objective is to give Amazon Echo, Alexa, the ability to turn on and off X10 devices.
+
+For this implementation case we will need:
+
+Hardware required:
+* Raspberry Pi 3 or Raspberry Pi 2 with stable Power Adapter (5.1+ Volt)
+  * Running `2018-11-13-raspbian-stretch.img`.
+* USB Serial Adapter - has USB connector for the computer side and a 9 pin "D" style connector for the RS232 side that will connect to the X10 FireCracker. This needs full RS232 voltage levels, not the TTL stuff. RS232 drive levels are +/- 5.0 Volts minimum.
+* X10 FireCracker, CM17A
+
+Software required:
+* [ha-bridge](https://github.com/bwssytems/ha-bridge) by BWS Systems
+* [NGINX](https://www.raspberrypi.org/documentation/remote-access/web-server/nginx.md)
+* br
+* 
+
+
 
 Amazon Echo has native support for the Philips Hue light system. BWS Systems' ha-bridge emulates a Philips Hue light system providing a path for Amazon echo to interact with devices it does not natively support. 
 We leverage these features to create an X10 Bridge to Alexa. By connecting together a Raspberry Pi 3, USB Serial Adapter, X10 FireCracker, and essential software. With this, we can build a path for Alexa to command X10 devices.
@@ -37,37 +50,6 @@ Hardware required:
 Perform general preparations your Raspberry Pi by installing and setting up with the latest Raspbian.
 * Remember to change the default password. Make note of it in a safe place.
 * If your preferred method for reading instructions and running them, is to copy from a browser screen and paste to an ssh connection, you will want to enable ssh service on the Raspberry Pi.
-## Need default Java to be set to Java 8 for ha-bridge.
-
-With `2017-11-29-raspbian-stretch.img`, this no longer appears to be needed.
-
-> This command will show what is running and available. ([[source|http://ask.xmodulo.com/change-default-java-version-linux.html]])
-> ```
-> pi@raspberrypi:~ $ sudo update-alternatives --display java
-> java - manual mode
->   link currently points to /usr/lib/jvm/jdk-8-oracle-arm32-vfp-hflt/jre/bin/java
-> /usr/lib/jvm/java-7-openjdk-armhf/jre/bin/java - priority 1063
->   slave java.1.gz: /usr/lib/jvm/java-7-openjdk-armhf/jre/man/man1/java.1.gz
-> /usr/lib/jvm/jdk-8-oracle-arm32-vfp-hflt/jre/bin/java - priority 318
->   slave java.1.gz: /usr/lib/jvm/jdk-8-oracle-arm32-vfp-hflt/man/man1/java.1.gz
-> Current 'best' version is '/usr/lib/jvm/java-7-openjdk-armhf/jre/bin/java'.
-> ```
-> If you need to switch the default Java version among available Java JREs.
->
-> Run the following command:
-> ```
-> pi@raspberrypi:~$ sudo update-alternatives --config java
-> There are 2 choices for the alternative java (providing /usr/bin/java).
->
->   Selection    Path                                                   Priority   Status
-> ------------------------------------------------------------
->  *0            /usr/lib/jvm/java-7-openjdk-armhf/jre/bin/java          1063      auto mode
->   1            /usr/lib/jvm/java-7-openjdk-armhf/jre/bin/java          1063      manual mode
->   2            /usr/lib/jvm/jdk-8-oracle-arm32-vfp-hflt/jre/bin/java   318       manual mode
->
-> Press enter to keep the current choice[*], or type selection number: 2
-> ```
-> In this case enter 2 to select `.../jdk-8-oracle-arm32-vfp-hflt/jre/bin/java`
 
 ## Dedicate an account to run ha-bridge
 In the commands listed below we will: Create a user, `habridge`, for ha-bridge to run under, and add users `root` and `pi` to the `habridge` group. Build `habridge` directory tree under `/opt`. Link the new tree under the user `habridge`'s directory.
@@ -99,7 +81,7 @@ ln -s /opt/habridge/log /var/opt/habridge/log
 The commands shown in the block below will: Download the ha-bridge java program, install, and set up a link to the java program from the `/opt/habridge/bin` directory.
 ```
 cd /opt/habridge/src
-wget https://github.com/bwssytems/ha-bridge/releases/download/v5.1.0/ha-bridge-5.1.0.jar
+wget https://github.com/bwssytems/ha-bridge/releases/download/v5.2.1/ha-bridge-5.2.1.jar
 ln -s /opt/habridge/src/ha-bridge-5.1.0.jar /opt/habridge/bin/ha-bridge.jar
 
 ```

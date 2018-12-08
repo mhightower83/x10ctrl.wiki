@@ -82,7 +82,7 @@ The commands shown in the block below will: Download the ha-bridge java program,
 ```
 cd /opt/habridge/src
 wget https://github.com/bwssytems/ha-bridge/releases/download/v5.2.1/ha-bridge-5.2.1.jar
-ln -s /opt/habridge/src/ha-bridge-5.1.0.jar /opt/habridge/bin/ha-bridge.jar
+ln -s /opt/habridge/src/ha-bridge-5.2.1.jar /opt/habridge/bin/ha-bridge.jar
 
 ```
 ## Download and install some more files
@@ -108,7 +108,7 @@ ls -l /opt/habridge/src
 ```
 ```
 ...
--rw-r--r-- 1 habridge habridge 8341874 Dec 12 13:54 ha-bridge-5.1.0.jar
+-rw-r--r-- 1 habridge habridge 8341874 Dec 12 13:54 ha-bridge-5.2.1.jar
 -rw-r--r-- 1 habridge habridge     392 Dec 22 19:32 habridge.service
 ```
 
@@ -119,7 +119,7 @@ ls -l /opt/habridge/bin
 ```
 ```
 ...
-lrwxrwxrwx 1 habridge habridge   37 Dec 16 19:01 ha-bridge.jar -> /opt/habridge/src/ha-bridge-5.1.0.jar
+lrwxrwxrwx 1 habridge habridge   37 Dec 16 19:01 ha-bridge.jar -> /opt/habridge/src/ha-bridge-5.2.1.jar
 -rwxr-xr-x 1 habridge habridge  754 Dec 22 19:32 start.sh
 -rwxr-xr-x 1 habridge habridge 5127 Dec 22 19:32 x10ctrl.sh
 ```

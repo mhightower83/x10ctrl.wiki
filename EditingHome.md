@@ -134,7 +134,7 @@ In this block of commands, we exit the user `habridge`'s account and add some sy
 ```
 exit
 whoami                # this should report root
-ln -s /opt/habridge/etc /etc/opt/habridge
+ln -s /opt/habridge/data /etc/opt/habridge
 ln -s /opt/habridge/src/habridge.service /etc/systemd/system/habridge.service
 
 ```

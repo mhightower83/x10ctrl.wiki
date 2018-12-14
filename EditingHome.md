@@ -135,7 +135,7 @@ In this block of commands, we exit the user `habridge`'s account and add some sy
 exit
 whoami                # this should report root
 ln -s /opt/habridge/data /etc/opt/habridge
-ln -s /opt/habridge/src/habridge.service /etc/systemd/system/habridge.service
+cp /opt/habridge/src/habridge.service /etc/systemd/system/habridge.service
 
 ```
 In this block we install and setup `authbind` so a non-root user, `habridge`, can create a socket on port 80. If you are doing copy/paste, this must be done into two separate copy/paste steps. One with the `apt-get` command by itself, then the remainder as a second copy/paste.

@@ -73,7 +73,7 @@ chmod ug+s /opt/habridge
 su habridge
 ln -s /opt/habridge ~habridge/opt
 cd /opt/habridge
-mkdir bin etc src log data
+mkdir bin src log data
 ln -s /opt/habridge/log /var/opt/habridge/log
 
 ```
@@ -97,7 +97,7 @@ cd ~habridge
 wget https://github.com/mhightower83/x10ctrl/archive/master.zip
 ln -s /opt/habridge ~habridge/x10ctrl-master
 unzip master.zip
-rm x10ctrl-master # optional, link may be useful for applying future updates.
+rm x10ctrl-master master.zip
 
 ```
 
@@ -138,6 +138,9 @@ ln -s /opt/habridge/data /etc/opt/habridge
 cp /opt/habridge/src/habridge.service /etc/systemd/system/habridge.service
 
 ```
+In previous revisions of this document we handle using port 80 with out root access via `authbind`. In this update we will also show how to use `NGINX` as an alternative.
+
+
 In this block we install and setup `authbind` so a non-root user, `habridge`, can create a socket on port 80. If you are doing copy/paste, this must be done into two separate copy/paste steps. One with the `apt-get` command by itself, then the remainder as a second copy/paste.
 ```
 apt-get install authbind

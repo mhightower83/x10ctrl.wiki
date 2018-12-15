@@ -173,72 +173,25 @@ apt-get install bottlerocket
 ```
 ## Create a Persistent name for your USB Serial Adapter
 With USB, the device name assigned to a USB device may not always be the same. To make the name we reference be persistent, we create a udev rules file entry in `/etc/udev/rules.d/99-usb-serial.rules`.
-You can use `udevadm info -a -n /dev/ttyUSB0` to gather the information needed for the rules file entry.
 
->An alternative would be to try this utility to gather the information for your `/etc/udev/rules.d/99-usb-serial.rules` 
->file: [ls-ttyusb.sh](https://github.com/mhightower83/ls-misc/raw/master/ls-ttyusb.sh) (Wiki [page](https://github.com/mhightower83/ls-misc/wiki/ls-ttyusb.sh) for ls-ttyusb.sh). 
->
->Typical use example:
->```
->ls-ttyusb.sh --rules firecracker
->
->```
->A typical output result:
-> ```
-> # /dev/ttyUSB0   Bus 001 Device 008: ID 0403:6001 Future Technology Devices International, Ltd FT232 USB-Serial (UART) IC
-> # SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", ATTRS{serial}=="00000001", ENV{ID_USB_INTERFACE_NUM}=="00", SYMLINK+="firecracker"
-> #
-> # /dev/ttyUSB1   Bus 001 Device 009: ID 1a86:7523 QinHeng Electronics HL-340 USB-Serial adapter
-> # SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", ENV{ID_USB_INTERFACE_NUM}=="00", SYMLINK+="firecracker"
-> # *** This device does not have a serial number attribute. ***
->
-> ```
->Verify and edit the result as needed. Un-comment the rules line that matches your serial adapter. Add the results to your `/etc/udev/rules.d/99-usb-serial.rules` file.
->
+You could use `udevadm info -a -n /dev/ttyUSB0` to gather the information needed for the rules file entry; however, We will use the script [`ls-ttyusb.sh`](https://github.com/mhightower83/ls-misc/raw/master/ls-ttyusb.sh) to handle the drudgery of gather the information and composing the `/etc/udev/rules.d/99-usb-serial.rules` file. See [Wiki page](https://github.com/mhightower83/ls-misc/wiki/ls-ttyusb.sh) for `ls-ttyusb.sh` details. 
 
-But, first we need to find the current `/dev/ttyUSB...` device name for your USB serial adapter. This command can help generate a short list of the ttyUSB devices you have:
+Typical use example:
 ```
-stat -c"%F %n" /dev/* | grep -E ttyUSB[0-9]+$ | grep -E ^character | cut -d\  -f4
+ls-ttyusb.sh --rules firecracker
 
 ```
-If there are multiple `/dev/ttyUSB...` present, unplug/leave the USB Serial adapter you plan to use with the firecracker disconnected. Run the above command to get a list of the existing ttyUSB devices. Now plug your USB Serial adapter in. Run the command again. You should now be able to spot the current/new `/dev/ttyUSB...` device name for your USB Serial adapter. You will use this device name in subsequent commands to gather data for creating the udev rules entry.
-
-For a simple USB environment, the serial number may be enough to uniquely identify the serial port, you are connecting the firecracker too.
-
-Example rules entry:
+A typical output result:
 ```
-SUBSYSTEM=="tty", ATTRS{serial}=="YOURSERN", SYMLINK+="firecracker"
-
-```
-A command like this can help generate a line for your rules file. Be sure to replace `/dev/ttyUSB0` with that of the device you are using.
-```
-echo $( udevadm info -a -n /dev/ttyUSB0 | grep -f <( echo -e "SUBSYSTEM=\n{serial}" ) | head -2 | tr '\n' ',') SYMLINK+=\"firecracker\">>99-usb-serial.rules
+# /dev/ttyUSB0   Bus 001 Device 008: ID 0403:6001 Future Technology Devices International, Ltd FT232 USB-Serial (UART) IC
+# SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", ATTRS{serial}=="00000001", ENV{ID_USB_INTERFACE_NUM}=="00", SYMLINK+="firecracker"
+#
+# /dev/ttyUSB1   Bus 001 Device 009: ID 1a86:7523 QinHeng Electronics HL-340 USB-Serial adapter
+# SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", ENV{ID_USB_INTERFACE_NUM}=="00", SYMLINK+="firecracker"
+# *** This device does not have a serial number attribute. ***
 
 ```
-If the serial number does not exist, is not unique, or the device has multiple serial ports, more qualifiers will be needed.
-
-Example rules entry for single serial port device:
-```
-SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{serial}=="YOURSERN", ATTRS{idProduct}=="6001", SYMLINK+="firecracker"
-
-```
-This command may work for single serial port device:
-```
-echo $( udevadm info -a -n /dev/ttyUSB0 | grep -f <( echo -e "SUBSYSTEM=\n{idVendor}\n{idProduct}\n{serial}" ) | head -4 | tr '\n' ',') SYMLINK+=\"firecracker\">>99-usb-serial.rules
-
-```
-For a USB Serial Adapter with multiple serial ports, the `ENV{ID_USB_INTERFACE_NUM}=="00"` qualifier will need to be added. Adjust `"00"` to `"01"`, `"02"`, ... until you are able to select the serial port you want to use.
-
-Example rules entry for a multiple serial port device:
-```
-SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{serial}=="YOURSERN", ATTRS{idProduct}=="6010", ENV{ID_USB_INTERFACE_NUM}==01, SYMLINK+="firecracker"
-
-```
-This command may work for multiple serial port device. Evaluate and review results carefully:
-```
-echo $( udevadm info -a -n /dev/ttyUSB0 | grep -f <( echo -e "SUBSYSTEM=\n{idVendor}\n{idProduct}\n{serial}\n{bInterfaceNumber}" ) | head -5 | tr '\n' ',' | sed s/ATTRS{bInterfaceNumber}/ENV{ID_USB_INTERFACE_NUM}/ ) SYMLINK+=\"firecracker\">>99-usb-serial.rules
-
-```
+Verify and edit the result as needed. Un-comment the rules line that matches your serial adapter. Add the results to your `/etc/udev/rules.d/99-usb-serial.rules` file.
 
 This command should cause updated rules to be applied without a reboot. You may need to unplug/plug in your device for the new results to occur. [(ref)](https://unix.stackexchange.com/questions/39370/how-to-reload-udev-rules-without-reboot)
 ```

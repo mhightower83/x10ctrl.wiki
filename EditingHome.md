@@ -171,6 +171,22 @@ You need to install bottlerocket program `br`.
 apt-get install bottlerocket
 
 ```
+Sometime the bottlerocket install tries too hard to be helpful and create a symbolic link named `firecracker` back to the serial port on `/dev/ttsS0`. Unfortunately the Raspberry Pi does not have a `/dev/ttyS0`. You must remove this link before proceeding. It will interfere with the udev rules for setting up the symlink to the ttyUSBn device.
+
+Check for symbolic link:
+```
+ls /dev/firecracker -l
+
+```
+Example results:
+```
+lrwxrwxrwx 1 root root 5 Dec 15 22:12 /dev/firecracker -> ttyS0
+```
+Cleanup:
+```
+sudo rm /dev/firecracker
+
+```
 ## Create a Persistent name for your USB Serial Adapter
 With USB, the device name assigned to a USB device may not always be the same. To make the name we reference be persistent, we create a udev rules file entry in `/etc/udev/rules.d/99-usb-serial.rules`.
 

@@ -119,8 +119,7 @@ ln -s /opt/habridge/data /etc/opt/habridge
 cp /opt/habridge/src/habridge.service /etc/systemd/system/habridge.service
 
 ```
-In previous revisions of this document we handle using port 80 with out root access via `authbind`. In this update we will also show how to use `NGINX` as an alternative.
-
+Allowances have been made to support using `NGINX` instead of `authbind`; however, that process is not detailed at this time. 
 
 In this block we install and setup `authbind` so a non-root user, `habridge`, can create a socket on port 80. If you are doing copy/paste, this must be done into two separate copy/paste steps. One with the `apt-get` command by itself, then the remainder as a second copy/paste.
 ```

@@ -52,7 +52,7 @@ chmod ug+s /opt/habridge
 su habridge
 ln -s /opt/habridge ~habridge/opt
 cd /opt/habridge
-mkdir bin src log data
+mkdir bin src log data etc
 ln -s /opt/habridge/log /var/opt/habridge/log
 
 ```
@@ -87,8 +87,10 @@ ls -l /opt/habridge/src
 ```
 ```
 ...
--rw-r--r-- 1 habridge habridge 8341874 Dec 12 13:54 ha-bridge-5.2.1.jar
--rw-r--r-- 1 habridge habridge     392 Dec 22 19:32 habridge.service
+-rw-r--r-- 1 habridge habridge 9311637 Mar 16  2018 ha-bridge-5.2.1.jar
+-rw-r--r-- 1 habridge habridge     637 Dec 20 21:26 habridge.service
+-rw-r--r-- 1 habridge habridge     635 Dec 20 21:26 habridge.service-nginx
+
 ```
 
 As shown below, verify that your files and permissions in directory `/opt/habridge/bin` look similar to this:
@@ -98,9 +100,9 @@ ls -l /opt/habridge/bin
 ```
 ```
 ...
-lrwxrwxrwx 1 habridge habridge   37 Dec 16 19:01 ha-bridge.jar -> /opt/habridge/src/ha-bridge-5.2.1.jar
--rwxr-xr-x 1 habridge habridge  754 Dec 22 19:32 start.sh
--rwxr-xr-x 1 habridge habridge 5127 Dec 22 19:32 x10ctrl.sh
+lrwxrwxrwx 1 habridge habridge   37 Dec 20 21:35 ha-bridge.jar -> /opt/habridge/src/ha-bridge-5.2.1.jar
+-rwxr-xr-x 1 habridge habridge 2195 Dec 20 21:26 start.sh
+-rwxr-xr-x 1 habridge habridge 6628 Dec 20 21:26 x10ctrl.sh
 ```
 
 If needed, set permissions as shown:

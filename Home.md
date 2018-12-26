@@ -145,6 +145,8 @@ Use the command below to check the service's status.
 systemctl status habridge.service -l
 
 ```
+## Problems with Network not up when habridge start
+On my Network, habridge service was starting before the IPv4 interface was up. To work around this, I installed a service that stalls network-online, until an IPv4 interface is active. For details follow this [link](https://github.com/mhightower83/ifup-wait-dhcpcd/wiki)
 ## Install bottlerocket program
 You need to install bottlerocket program `br`.
 ```

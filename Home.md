@@ -164,7 +164,7 @@ lrwxrwxrwx 1 root root 5 Dec 15 22:12 /dev/firecracker -> ttyS0
 ```
 Cleanup:
 ```
-sudo rm /dev/firecracker
+rm /dev/firecracker
 
 ```
 ## Create a Persistent name for your USB Serial Adapter
@@ -194,7 +194,7 @@ This command should cause updated rules to be applied without a reboot. You may 
 udevadm control --reload-rules && udevadm trigger
 
 ```
-We are done with root level access. You should exit now.
+We are done with root level access. You should `exit` now.
 
 ## Your X10 HA Bridge should now be ready for browsing 
 Connect from a browser to your new X10 HA Bridge.

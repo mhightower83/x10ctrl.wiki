@@ -205,24 +205,24 @@ First, add just one X10 device so you can confirm everything is working.
 Select the **Add/Edit** Button.
 
 On the **Edit/Copy a device** page fills in the following minimum fields. (Note, not all fields are used, when running a script):
-* Name - Type in the name you will speak to identify the device. eg. `living room`
-* Device Type - Optional, I select `Switch`.
-* Map Type (Legacy) - Optional, "You can select `Execute Command/Script/Program` if you like. Does appear to serve any purpose at this time.
-* Target - Optional, I like to enter X10 as a reminder of the module family.
-* Map ID - Enter you House/Unit code for your X10 Module. eg. A1
-* On Items
-  * Type - Select `Execute Command/Script/Program`
-  * Target Item - Type in `/opt/habridge/bin/x10ctrl.sh ${device.mapId} on`
-  * Manage - Click the **Add** button
-* Dim Items
-  * Type - Select `Execute Command/Script/Program`
-  * Target Item - Type in `/opt/habridge/bin/x10ctrl.sh --dim  ${device.mapId} ${intensity.math( (255 -
+* **Name** - Type in the name you will speak to identify the device. eg. `living room`
+* **Device Type** - Optional, I select `Switch`.
+* **Map Type** (Legacy) - Optional, "You can select `Execute Command/Script/Program` if you like. Does not appear to serve any purpose at this time.
+* **Target** - Optional, I like to enter X10 as a reminder of the module family.
+* **Map ID** - Enter you House/Unit code for your X10 Module. eg. A1
+* **On Items**
+  * **Type** - Select `Execute Command/Script/Program`
+  * **Target Item** - Type in `/opt/habridge/bin/x10ctrl.sh ${device.mapId} on`
+  * **Manage** - Click the **Add** button
+* **Dim Items**
+  * **Type** - Select `Execute Command/Script/Program`
+  * **Target Item** - Type in `/opt/habridge/bin/x10ctrl.sh --dim  ${device.mapId} ${intensity.math( (255 -
  X ) / (255/6) )} ${intensity.percent}% ${device.name}`
-  * Manage - Click the **Add** button
-* Off Items
-  * Type - Select `Execute Command/Script/Program`
-  * Target Item - Type in `/opt/habridge/bin/x10ctrl.sh ${device.mapId} off`
-  * Manage - Click the **Add** button.
+  * **Manage** - Click the **Add** button
+* **Off Items**
+  * **Type** - Select `Execute Command/Script/Program`
+  * **Target Item** - Type in `/opt/habridge/bin/x10ctrl.sh ${device.mapId} off`
+  * **Manage** - Click the **Add** button.
 
 Now click on the **Add Bridge Device** button. (toward the top of the screen)
 

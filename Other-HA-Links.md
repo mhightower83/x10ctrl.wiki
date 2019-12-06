@@ -1,4 +1,4 @@
-## Some links to Open Source Smart Plug etc replacement firmware.
+## Some links to open source Smart Home device firmware.
 [Inventory of Devices that are supported by Tasmota and others](https://blakadder.github.io/templates/index.html)
 
 [Tasmota Wiki](https://github.com/arendst/Tasmota/wiki)
